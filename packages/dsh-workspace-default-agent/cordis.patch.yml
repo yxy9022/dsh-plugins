@@ -1,0 +1,6 @@
+# Per-Workspace new-session defaults. Edit these rules in Settings → Workspace default agents.
+- insert:
+    - id: workspace-default-agent
+      name: 'dsh-workspace-default-agent'
+      config:
+        mappings: []

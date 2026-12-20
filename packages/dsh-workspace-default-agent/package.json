@@ -1,0 +1,60 @@
+{
+  "name": "dsh-workspace-default-agent",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Choose a default Agent preset for new sessions in specific Workspaces.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yxy9022/dsh-plugins.git",
+    "directory": "packages/dsh-workspace-default-agent"
+  },
+  "homepage": "https://github.com/yxy9022/dsh-plugins/tree/main/packages/dsh-workspace-default-agent#readme",
+  "bugs": {
+    "url": "https://github.com/yxy9022/dsh-plugins/issues"
+  },
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "agent-preset",
+    "workspace"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "rules.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "PUBLISHING.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --check index.js && node --check rules.js && node --check client.js && node --test test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-workspace"
+      ]
+    }
+  }
+}

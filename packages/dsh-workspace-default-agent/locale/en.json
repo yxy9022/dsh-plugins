@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Workspace default agents",
+    "description": "Choose the Agent that new sessions in a selected Workspace use. Open Settings → Workspace default agents to add, change, or remove Workspace rules. A Workspace without a rule keeps DSH's current default Agent; explicitly choosing an Agent in a session still overrides the rule. Rules stay in the current DSH profile; the plugin does not send rules or Workspace paths to external services."
+  }
+}
