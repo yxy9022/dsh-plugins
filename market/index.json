@@ -1,0 +1,50 @@
+{
+  "format": 1,
+  "title": {
+    "en": "yxy9022 DSH plugins",
+    "zh": "yxy9022 的 DSH 插件"
+  },
+  "description": {
+    "en": "A collection of DeepSeek Harness plugins maintained by yxy9022.",
+    "zh": "yxy9022 维护的 DeepSeek Harness 插件集合。"
+  },
+  "plugins": [
+    {
+      "name": "dsh-workspace-default-agent",
+      "title": {
+        "en": "Workspace default agents",
+        "zh": "工作区默认 Agent"
+      },
+      "description": {
+        "en": "Choose the Agent that new sessions in a selected Workspace use. Open Settings → Workspace default agents to add, change, or remove Workspace rules. A Workspace without a rule keeps DSH's current default Agent; explicitly choosing an Agent in a session still overrides the rule. Rules stay in the current DSH profile; the plugin does not send rules or Workspace paths to external services.",
+        "zh": "为指定工作区选择新建会话时默认使用的 Agent。在「设置 → 工作区默认 Agent」中添加、修改或移除工作区规则。未配置规则的工作区沿用 DSH 当前的默认 Agent；在会话中明确选择 Agent 时，规则仍然让位于该选择。规则只保存在当前 DSH profile 中，插件不会把规则或工作区路径发送给外部服务。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij4KICA8cGF0aCBkPSJNNC41IDEyLjVBMi41IDIuNSAwIDAgMSA3IDEwaDYuMmwyLjUgMy4ySDI5QTIuNSAyLjUgMCAwIDEgMzEuNSAxNS43djIuOGgtMjd6IiBmaWxsPSIjMmY2M2I3Ii8+CiAgPHJlY3QgeD0iNC41IiB5PSIxNiIgd2lkdGg9IjI3IiBoZWlnaHQ9IjEyLjUiIHJ4PSIyLjUiIGZpbGw9IiM0ZjhkZTgiLz4KICA8Y2lyY2xlIGN4PSIxOCIgY3k9IjIwLjUiIHI9IjIuNyIgZmlsbD0iI2ZmZiIvPgogIDxwYXRoIGQ9Ik0xMy42IDI2Yy4zNS0yLjM1IDItMy44IDQuNC0zLjhzNC4wNSAxLjQ1IDQuNCAzLjh6IiBmaWxsPSIjZmZmIi8+Cjwvc3ZnPgo=",
+      "author": "yxy9022",
+      "homepage": "https://github.com/yxy9022/dsh-plugins/tree/main/packages/dsh-workspace-default-agent#readme",
+      "repository": {
+        "url": "https://github.com/yxy9022/dsh-plugins",
+        "directory": "packages/dsh-workspace-default-agent"
+      },
+      "keywords": [
+        "deepseek-harness",
+        "dsh",
+        "dsh-plugin",
+        "agent-preset",
+        "workspace"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1797740638,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}

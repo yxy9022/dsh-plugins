@@ -11,7 +11,9 @@
 
 ## 安装
 
-bundle 的 npm 包名是 `dsh-workspace-default-agent`。发布后可在 DSH 的 **插件** 页通过添加插件安装它；也可以安装本目录的本地副本。启用后在 **设置 → 工作区默认 Agent** 管理规则。
+bundle 的 npm 包名是 `dsh-workspace-default-agent`，当前 `1.0.0` 已发布。可在 DSH 的
+**插件** 页通过添加插件安装它；也可以安装本目录的本地副本。启用后在
+**设置 → 工作区默认 Agent** 管理规则。
 
 DSH `0.3.0-rc.4` 没有内置的官方插件索引。通过自定义插件索引分发的方法见 [PUBLISHING.md](PUBLISHING.md)。
 

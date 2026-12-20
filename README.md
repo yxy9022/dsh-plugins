@@ -11,11 +11,25 @@ DeepSeek Harness（DSH）插件集合。仓库里的每个插件都保留独立�
 
 ## 安装
 
-插件发布到 npm 后，可以在 DSH 的「插件」页安装对应包名，或用 CLI：
+`dsh-workspace-default-agent@1.0.0` 已在 [npm](https://www.npmjs.com/package/dsh-workspace-default-agent) 发布。
+可以在 DSH 的「插件」页安装对应包名，或用 CLI：
 
 ```sh
 dsh plugin --profile <profile> add dsh-workspace-default-agent
 ```
+
+### 通过 DSH 发现页搜索安装
+
+DSH `0.3.0-rc.4` 没有内置官方插件索引。启用实验性的**自定义插件索引**后，在
+**插件 → 发现 → 添加索引源** 填入：
+
+```text
+git+https://github.com/yxy9022/dsh-plugins.git?path=market%2Findex.json&ref=main
+```
+
+然后搜索「工作区默认 Agent」或 `dsh-workspace-default-agent` 即可安装。索引文件在
+[`market/index.json`](market/index.json)；后续发布新版本时，需要同步更新其中的版本号、
+`publishTimestamp` 和 `engines.dsh`。
 
 开发和验证阶段可以在仓库根目录用本地路径安装：
 

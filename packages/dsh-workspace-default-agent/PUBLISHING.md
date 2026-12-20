@@ -1,7 +1,8 @@
 # 发布说明
 
 本目录是可直接打包发布的 DSH bundle。当前 npm 包名是 `dsh-workspace-default-agent`；
-2026-12-20 检查时 npm 注册表上尚无同名包，发布前请再用 `npm view dsh-workspace-default-agent` 确认。
+`1.0.0` 已于 2026-12-20 发布到 npm。发布新版本前先用
+`npm view dsh-workspace-default-agent version` 确认当前线上版本。
 
 ## 发布前
 
@@ -30,31 +31,17 @@ npm publish
 
 ## 加入 DSH「发现」页
 
-当前 DSH `0.3.0-rc.4` 没有内置的官方插件索引。可以启用实验性的**自定义插件索引**，
-把下面的 `index.json` 和图标放到任意 HTTPS 静态主机，再在插件页的「发现」中添加索引 URL。
-示例索引中的 `publishTimestamp` 要替换为发布时刻的 Unix 秒；每个版本也可以从
-`npm view dsh-workspace-default-agent version time --json` 核对：
+当前 DSH `0.3.0-rc.4` 没有内置的官方插件索引。集合仓库里的
+[`market/index.json`](../../market/index.json) 是索引文件，DSH 用户启用实验性的
+**自定义插件索引**后，在 **插件 → 发现 → 添加索引源** 填入：
 
-```json
-{
-  "format": 1,
-  "title": { "en": "Workspace defaults", "zh": "工作区默认 Agent" },
-  "plugins": [
-    {
-      "name": "dsh-workspace-default-agent",
-      "title": { "en": "Workspace default agents", "zh": "工作区默认 Agent" },
-      "versions": [
-        {
-          "version": "1.0.0",
-          "publishTimestamp": 1797737376,
-          "source": { "type": "npm" },
-          "engines": { "dsh": "^0.3.0-rc.1" }
-        }
-      ]
-    }
-  ]
-}
+```text
+git+https://github.com/yxy9022/dsh-plugins.git?path=market%2Findex.json&ref=main
 ```
 
-索引格式和发布流程以 DSH 自带用户文档里的「插件索引」为准。索引本身是第三方内容，
-DSH 不验证索引导航字段；安装时会再次读取已发布 npm 包的 manifest。
+即可搜索并安装。索引格式和发布流程以 DSH 自带用户文档里的「插件索引」为准。
+
+发布新 npm 版本后，要同步更新 `market/index.json` 中对应插件的 `version`、
+`publishTimestamp`（发布时刻的 Unix 秒）和 `engines.dsh`，再从
+`npm view dsh-workspace-default-agent version time --json` 核对。索引自身有缓存，
+已有索引源的用户可能要等缓存刷新后才能看到新版本。
