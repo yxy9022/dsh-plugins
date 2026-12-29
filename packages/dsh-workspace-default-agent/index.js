@@ -8,6 +8,7 @@
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { realpathSync } from 'node:fs'
 import { mappedPresetForWorkspace, workspaceMainDirectory } from './rules.js'
 
 export const inject = ['sessionController', 'workspaceRegistry']
@@ -22,7 +23,19 @@ async function loadSchemastery() {
     // also try the installed DSH entry files and Desktop's resources root.
     const bases = []
     if (process.env.DSH_INSTALL_DIR) bases.push(join(process.env.DSH_INSTALL_DIR, 'package.json'))
-    for (const argument of process.argv.slice(1)) {
+    // npm CLI installs resolve the launcher through node_modules/.bin. That
+    // entry has no .js suffix and may be a symlink, so use the script path
+    // itself and its real target as resolution anchors.
+    const script = process.argv[1]
+    if (typeof script === 'string' && script !== '') {
+      bases.push(script)
+      try {
+        bases.push(realpathSync(script))
+      } catch {
+        // Keep the launcher path even when it cannot be resolved.
+      }
+    }
+    for (const argument of process.argv.slice(2)) {
       if (typeof argument === 'string' && /\.[cm]?js$/.test(argument)) bases.push(argument)
     }
     if (typeof process.resourcesPath === 'string') {

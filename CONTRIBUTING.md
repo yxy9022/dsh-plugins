@@ -48,9 +48,11 @@ market/index.json              DSH「发现」页使用的插件索引
 
 Host 插件只包装 `sessionController.create`，并且仅在该调用的 `agentPreset` 为 `undefined` 时补上规则值；随后的解析、校验、挂载仍由 DSH 完成。
 
+`@deepseek-ai/schemastery` 按运行中的 DSH 安装解析：先尝试普通模块解析，再从 `DSH_INSTALL_DIR`、CLI 入口及其 `node_modules/.bin` 符号链接的真实目标、Desktop 资源目录加载。
+
 工作目录按下面的顺序确定：
 
-1. 传了 `workspaceId`：读取工作区默认环境的主目录，即 DSH 0.4 的 `workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)`。
+1. 传了 `workspaceId`：DSH 0.4 读取工作区默认环境的主目录，即 `workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)`；DSH 0.3 读取 `workspace.path`。
 2. 未传 `workspaceId`：使用请求里的 `cwd`。
 3. 两者都没有：使用 DSH Session Controller 的默认目录，即 Host 进程的当前目录。
 
@@ -104,13 +106,16 @@ config:
 - 在三个旧版本中，映射工作区的 `session/create` 返回配置的 `chat`；未映射工作区返回全局默认 `standard`。调用 `settings/describe` / `settings/mutate` 修改 `mappings` 后，下一次 `session/create` 立即返回新值 `minimal`。
 - 0.3.0-rc.4 的 Desktop 上另外实测了设置页添加/移除规则、新会话 Agent 标签和 session header，以及插件标题、描述、图标和 README 详情页。
 
-`1.1.0`（`engines.dsh: ^0.4.0-rc.1`）于 2026-12-29 在 macOS 上用隔离的临时 `DSH_HOME` 和 web profile 在 DSH 0.4.0-rc.1 上验证：
+`1.1.0`（`engines.dsh: ^0.3.0-rc.1 || ^0.4.0-rc.1`）于 2026-12-29 在 macOS 上用隔离的临时 `DSH_HOME` 和 web profile 在 DSH 0.3.0-rc.1、0.3.0-rc.5、0.4.0-rc.1 上验证：
 
 | DSH 版本 | 安装并激活 | 设置页 | 规则保存（settings RPC / 设置页） | 新会话默认 Agent |
 |---|---|---|---|---|
+| 0.3.0-rc.1 | 通过（link 安装） | 通过（显示） | 通过（settings RPC） | 通过 |
+| 0.3.0-rc.5 | 通过（link 安装） | 通过（显示、添加、修改、移除） | 通过（settings RPC / 设置页） | 通过 |
 | 0.4.0-rc.1 | 通过（link 安装） | 通过（显示、添加、修改、移除） | 通过 | 通过 |
 
+- 在 0.3.0-rc.1 和 0.3.0-rc.5 中验证 `workspace.path` 回退、id 规则和仅传 `cwd` 不套用 id 规则；设置页可显示规则，0.3.0-rc.5 还验证了添加、修改和移除。
 - 在 0.4.0-rc.1 中实测两个主目录相同的工作区可分别使用不同默认 Agent；请求传 `workspaceId` 时 id 规则优先，仅传 `cwd` 时不套用 id 规则。
-- 1.0.0 格式的 `workspacePath` 规则在 0.4.0-rc.1 中继续对默认环境主目录相同的工作区生效；`settings/describe`、`settings/mutate` 与设置页均可读取和更新。
+- 1.0.0 格式的 `workspacePath` 规则在 0.3.x 和 0.4.0-rc.1 中继续生效；`settings/describe`、`settings/mutate` 与设置页均可读取和更新。
 
-`1.1.0` 的 `engines.dsh` 为 `^0.4.0-rc.1`，覆盖 DSH 0.4.0-rc.1 到 0.4.x（不含 0.5.0）。`1.0.0` 的 `^0.3.0-rc.1` 覆盖 DSH 0.3.0-rc.1 到 0.3.x（不含 0.4.0）；1.1.0 未声明支持 0.3.x。
+`1.1.0` 的 `engines.dsh` 为 `^0.3.0-rc.1 || ^0.4.0-rc.1`，覆盖 DSH 0.3.0-rc.1 到 0.3.x，以及 0.4.0-rc.1 到 0.4.x（不含 0.5.0）。
