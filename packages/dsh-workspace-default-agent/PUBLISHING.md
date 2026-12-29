@@ -1,7 +1,7 @@
 # 发布说明
 
 本目录是可直接打包发布的 DSH bundle。当前 npm 包名是 `dsh-workspace-default-agent`；
-`1.0.0` 已于 2026-12-20 发布到 npm；`1.1.0` 同时支持 DSH 0.3.x 与 0.4.x。发布新版本前先用
+`1.0.0` 已于 2026-12-20 发布到 npm，`1.1.0` 已于 2026-12-29 发布并同时支持 DSH 0.3.x 与 0.4.x。发布新版本前先用
 `npm view dsh-workspace-default-agent version` 确认当前线上版本。
 
 ## 发布前
