@@ -9,3 +9,5 @@ importers:
   .: {}
 
   packages/dsh-workspace-default-agent: {}
+
+  packages/dsh-workspace-pull-latest: {}

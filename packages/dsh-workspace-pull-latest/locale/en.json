@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Pull latest for workspaces",
+    "description": "Adds Pull latest to every Workspace's actions menu (right-click or ellipsis). It fast-forwards the main folder's current Git branch from its configured upstream and never creates a merge commit or stashes changes. Detached HEAD, missing upstream, non-Git folders, and diverged or conflicting branches fail with a message. Git authentication must work non-interactively. The plugin stores no credentials and runs no shell commands.",
+    "detail": "docs/DETAIL.md"
+  }
+}

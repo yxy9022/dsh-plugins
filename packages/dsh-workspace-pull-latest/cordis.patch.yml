@@ -1,0 +1,3 @@
+- insert:
+    - id: workspace-pull-latest
+      name: 'dsh-workspace-pull-latest'

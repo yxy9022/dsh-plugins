@@ -1,6 +1,6 @@
 # 维护者说明
 
-用户使用说明见 [README](README.md) 和插件的 [使用说明](packages/dsh-workspace-default-agent/README.md)。
+用户使用说明见 [README](README.md)、[工作区默认 Agent 使用说明](packages/dsh-workspace-default-agent/README.md) 和 [工作区拉取最新使用说明](packages/dsh-workspace-pull-latest/README.md)。
 
 ## 环境与检查
 
@@ -38,7 +38,7 @@ market/index.json              DSH「发现」页使用的插件索引
 
 - npm 包各自独立发版。
 - GitHub tag 建议使用 `<package-name>@<version>`，例如 `dsh-workspace-default-agent@1.0.0`。
-- 发布步骤见对应包的 [PUBLISHING.md](packages/dsh-workspace-default-agent/PUBLISHING.md)。
+- 发布步骤见对应包的 [工作区默认 Agent PUBLISHING.md](packages/dsh-workspace-default-agent/PUBLISHING.md) 或 [工作区拉取最新 PUBLISHING.md](packages/dsh-workspace-pull-latest/PUBLISHING.md)。
 
 发布新版本后，要同步更新 `market/index.json` 中的版本、`publishTimestamp` 和 `engines.dsh`。索引可以通过 Git 源读取，不需要 GitHub Pages。更新后的索引用 DSH 自带的 `@deepseek-ai/dsh-plugin-market-index` 解析器验证。
 
@@ -119,3 +119,49 @@ config:
 - 1.0.0 格式的 `workspacePath` 规则在 0.3.x 和 0.4.0-rc.1 中继续生效；`settings/describe`、`settings/mutate` 与设置页均可读取和更新。
 
 `1.1.0` 的 `engines.dsh` 为 `^0.3.0-rc.1 || ^0.4.0-rc.1`，覆盖 DSH 0.3.0-rc.1 到 0.3.x，以及 0.4.0-rc.1 到 0.4.x（不含 0.5.0）。
+
+## 工作区拉取最新
+
+### 实现与边界
+
+Host 插件只注册一个需要已认证 owner 的同源接口 `POST /workspace-pull-latest/pull`，`auth` 为 `required`，并再次检查 `peer.principal.kind === 'owner'`、Origin 与 Host 一致、媒体类型为 `application/json`，请求体上限 4 KiB。前端只提交工作区 id，Host 从 `workspaceRegistry` 读取工作区并解析默认环境的主目录，不接受前端传入的路径。
+
+Git 操作在 `pull.js` 中完成，不经过 shell：
+
+1. 解析工作区主目录并确认目录存在。
+2. 用 `rev-parse --is-inside-work-tree` 确认位于 Git 工作区。
+3. 用 `symbolic-ref --quiet --short HEAD` 确认当前分支；分离 HEAD 时返回 `detached-head`。
+4. 用 `rev-parse --abbrev-ref --symbolic-full-name @{upstream}` 确认上游；没有上游时返回 `no-upstream`。
+5. 执行 `pull --ff-only --no-rebase`，比较操作前后的 `HEAD`，返回 `updated` 或 `up-to-date`。
+
+`--ff-only --no-rebase` 保证拉取不会创建合并提交，也不会因为用户的 `pull.rebase` 配置而自动变基。本地修改不会被暂存、覆盖或丢弃；分叉或冲突时返回 `git-failed`，本地分支保持不变。Git 进程的标准输入被忽略，并设置 `GIT_TERMINAL_PROMPT=0`、`GCM_INTERACTIVE=never`、`SSH_ASKPASS_REQUIRE=never`，认证必须能够非交互完成。默认超时为 120 秒；POSIX 上为 Git 建立独立进程组，超时或卸载插件时一并终止其子进程。失败输出会去掉终端控制序列、掩码 URL 中的凭据，并截断为 600 个字符。
+
+同一个仓库目录（`realpath` 后）同一时间只允许一个拉取请求，重复请求返回 `busy`。插件卸载会中止所有进行中的 Git 进程。错误码到 HTTP 状态的映射为：`workspace-not-found` → 404；`busy`、`not-git`、`detached-head`、`no-upstream`、`git-failed`、`git-unavailable`、`workspace-unavailable`、`timeout` → 409；`aborted`、`internal` → 503。
+
+Client 用官方 `contextMenus.register` 注册 `workspace` 目标（`id: workspace.pullLatest`、`order: 150`），因此工作区右键菜单和省略号菜单都会显示「拉取最新」。它排在「编辑工作区」（100）之后、「归档所有会话」（250）和「删除」（300）之前，并通过键为 `workspacePullLatest.pull` 的 `contextMenu.icon` 单元格提供图标。操作进行中时，同一工作区的菜单项会禁用并显示「正在拉取…」。结果通过 `contextMenus.notify` 提示：开始拉取、已拉取（带分支与更新前后短提交号）、已是最新，或对应的本地化失败原因（中英文）。
+
+这条菜单链路由 DSH 0.4 的 `ui-workspace` 声明、`ui-context-menu` 渲染，0.4 没有工作区菜单插槽可用，因此本包只声明兼容 `^0.4.0-rc.1`。Client 的 `dsh.client.inject` 声明依赖 `dsh-client-ui-context-menu`、`dsh-client-locale` 和 `dsh-client-ui-slots`；图标只用 `React.createElement` 绘制，不导入 Harness Client 模块。
+
+### 文件
+
+| 文件 | 作用 |
+|---|---|
+| `index.js` | Host 插件：注册带认证的拉取路由，校验请求并映射状态码 |
+| `pull.js` | 工作区主目录解析、Git 子进程、超时/中止、并发串行和错误分类 |
+| `client.js` | 工作区上下文菜单项、图标、i18n 文案、进行中状态和结果提示 |
+| `cordis.patch.yml` | bundle 的 Loader 行，无默认配置 |
+| `locale/en.json`、`locale/zh.json` | 插件管理器标题、描述和详情文档路径 |
+| `docs/DETAIL.md` | 插件详情页使用行为与限制说明 |
+| `icon.svg` | 插件图标 |
+| `README.md` | 用户安装、使用和限制说明 |
+| `LICENSE` | MIT 许可证 |
+| `PUBLISHING.md` | npm 发布和自定义插件索引说明 |
+| `test/pull.test.mjs` | 真实本地 Git 仓库的拉取、快进拒绝、并发和超时测试 |
+| `test/route.test.mjs` | 路由的认证、同源、媒体类型、大小限制和错误映射测试 |
+| `test/client.test.mjs` | 客户端菜单注册、请求、提示、禁用状态和中英文文案测试 |
+
+### 验证
+
+`pnpm --dir packages/dsh-workspace-pull-latest check` 包含语法检查和 `test/*.test.mjs`。测试使用临时本地裸仓库、两个克隆和临时目录，不访问真实远端，也不改动个人 Git 配置；没有 Git 的机器无法运行这些集成测试。
+
+实现依据运行中的 DSH `0.4.0-rc.1` 公共接口：`workspace` 菜单目标由 `ui-workspace` 声明，`contextMenu.icon` 和 `contextMenu.content` 插槽存在；正式界面还需要安装本包后复核。

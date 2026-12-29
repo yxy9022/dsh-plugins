@@ -55,6 +55,44 @@
           }
         }
       ]
+    },
+    {
+      "name": "dsh-workspace-pull-latest",
+      "title": {
+        "en": "Pull latest for workspaces",
+        "zh": "工作区拉取最新"
+      },
+      "description": {
+        "en": "Adds Pull latest to every Workspace's actions menu (right-click or ellipsis). It fast-forwards the main folder's current Git branch from its configured upstream and never creates a merge commit or stashes changes. Detached HEAD, missing upstream, non-Git folders, and diverged or conflicting branches fail with a message. Git authentication must work non-interactively. The plugin stores no credentials and runs no shell commands.",
+        "zh": "在每个工作区的操作菜单（右键或省略号）中增加「拉取最新」。它会在工作区主目录中，从当前分支已配置的上游快进拉取代码，不创建合并提交，也不暂存本地修改。分离 HEAD、没有上游分支、非 Git 目录、分支分叉或本地修改冲突时都会提示失败。Git 认证需要能够非交互完成。插件不保存凭据，也不通过 shell 执行命令。"
+      },
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdmlld0JveD0iMCAwIDM2IDM2Ij4KICA8cmVjdCB4PSIzIiB5PSIzIiB3aWR0aD0iMzAiIGhlaWdodD0iMzAiIHJ4PSI4IiBmaWxsPSIjMGY3NjZlIi8+CiAgPHBhdGggZD0iTTE4IDl2MTFtMCAwLTQuNS00LjVNMTggMjBsNC41LTQuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPHBhdGggZD0iTTEwIDI1LjVoMTYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxjaXJjbGUgY3g9IjEwIiBjeT0iMjUuNSIgcj0iMS44IiBmaWxsPSIjZmZmIi8+CiAgPGNpcmNsZSBjeD0iMjYiIGN5PSIyNS41IiByPSIxLjgiIGZpbGw9IiNmZmYiLz4KPC9zdmc+Cg==",
+      "author": "yxy9022",
+      "homepage": "https://github.com/yxy9022/dsh-plugins/tree/main/packages/dsh-workspace-pull-latest#readme",
+      "repository": {
+        "url": "https://github.com/yxy9022/dsh-plugins",
+        "directory": "packages/dsh-workspace-pull-latest"
+      },
+      "keywords": [
+        "deepseek-harness",
+        "dsh",
+        "dsh-plugin",
+        "git",
+        "pull",
+        "workspace"
+      ],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1798511675,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": "^0.4.0-rc.1"
+          }
+        }
+      ]
     }
   ]
 }
