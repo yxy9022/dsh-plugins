@@ -1,6 +1,6 @@
 {
   "name": "dsh-workspace-default-agent",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Choose a default Agent preset for new sessions in specific Workspaces.",
   "license": "MIT",
@@ -38,7 +38,7 @@
     "PUBLISHING.md"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.1"
+    "dsh": "^0.4.0-rc.1"
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",

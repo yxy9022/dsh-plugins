@@ -1,7 +1,7 @@
 # 发布说明
 
 本目录是可直接打包发布的 DSH bundle。当前 npm 包名是 `dsh-workspace-default-agent`；
-`1.0.0` 已于 2026-12-20 发布到 npm。发布新版本前先用
+`1.0.0` 已于 2026-12-20 发布到 npm；`1.1.0` 增加对 DSH 0.4.0-rc.1 的支持。发布新版本前先用
 `npm view dsh-workspace-default-agent version` 确认当前线上版本。
 
 ## 发布前
@@ -31,7 +31,7 @@ npm publish
 
 ## 加入 DSH「发现」页
 
-当前 DSH `0.3.0-rc.4` 没有内置的官方插件索引。集合仓库里的
+当前 DSH `0.4.0-rc.1` 没有内置的官方插件索引。集合仓库里的
 [`market/index.json`](../../market/index.json) 是索引文件，DSH 用户启用实验性的
 **自定义插件索引**后，在 **插件 → 发现 → 添加索引源** 填入：
 

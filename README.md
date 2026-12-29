@@ -6,7 +6,9 @@ DeepSeek Harness（DSH）插件集合。每个插件都可以单独安装、按�
 
 | 插件 | 用途 | DSH 兼容 |
 |---|---|---|
-| [工作区默认 Agent](packages/dsh-workspace-default-agent/README.md) | 按工作区设置新会话的默认 Agent | 0.3.0-rc.1 ～ 0.3.x |
+| [工作区默认 Agent](packages/dsh-workspace-default-agent/README.md) | 按工作区设置新会话的默认 Agent | 0.4.0-rc.1 ～ 0.4.x（1.1.0） |
+
+仍在使用 DSH 0.3.x 的请安装 `dsh-workspace-default-agent@1.0.0`。
 
 ## 安装
 

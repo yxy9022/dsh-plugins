@@ -8,7 +8,7 @@
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { mappedPreset } from './rules.js'
+import { mappedPresetForWorkspace, workspaceMainDirectory } from './rules.js'
 
 export const inject = ['sessionController', 'workspaceRegistry']
 
@@ -45,7 +45,9 @@ const z = await loadSchemastery()
 
 export const Config = z.object({
   mappings: z.array(z.object({
-    workspacePath: z.string().required(),
+    // DSH 0.4 rules name the Workspace. workspacePath keeps 1.0.0 rules working.
+    workspaceId: z.string(),
+    workspacePath: z.string(),
     agentPreset: z.string().required(),
   })).default([]).volatile(),
 })
@@ -78,11 +80,17 @@ export function apply(ctx, config) {
     if (active && request?.agentPreset === undefined) {
       let cwd
       if (request?.workspaceId !== undefined) {
-        cwd = ctx.workspaceRegistry.get(request.workspaceId)?.path
+        cwd = workspaceMainDirectory(
+          ctx.workspaceRegistry,
+          ctx.workspaceRegistry.get(request.workspaceId),
+        )
       } else {
         cwd = request?.cwd ?? process.cwd()
       }
-      const preset = cwd === undefined ? undefined : mappedPreset(readMappings(), cwd)
+      const preset = mappedPresetForWorkspace(readMappings(), {
+        workspaceId: request?.workspaceId,
+        cwd,
+      })
       if (preset !== undefined) request = { ...request, agentPreset: preset }
     }
     return Reflect.apply(original, this, [request])

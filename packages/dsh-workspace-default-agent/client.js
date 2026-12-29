@@ -157,18 +157,45 @@ window.__ModuleLoader__.load({
       const raw = value !== null && typeof value === 'object' && Array.isArray(value.mappings)
         ? value.mappings
         : []
-      const byPath = new Map()
+      const byTarget = new Map()
       for (const entry of raw) {
         if (entry === null || typeof entry !== 'object') continue
-        if (typeof entry.workspacePath !== 'string' || typeof entry.agentPreset !== 'string') continue
-        if (entry.workspacePath === '' || entry.agentPreset.trim() === '') continue
-        // Keep the Host's last-entry-wins precedence if a hand-edited config repeats a path.
-        byPath.set(entry.workspacePath, {
-          workspacePath: entry.workspacePath,
+        if (typeof entry.agentPreset !== 'string' || entry.agentPreset.trim() === '') continue
+        const workspaceId = typeof entry.workspaceId === 'string' && entry.workspaceId.trim() !== ''
+          ? entry.workspaceId
+          : undefined
+        const workspacePath = typeof entry.workspacePath === 'string' && entry.workspacePath !== ''
+          ? entry.workspacePath
+          : undefined
+        if (workspaceId === undefined && workspacePath === undefined) continue
+        // Keep the Host's last-entry-wins precedence for repeated targets.
+        byTarget.set(workspaceId === undefined ? 'path:' + workspacePath : 'id:' + workspaceId, {
+          ...(workspaceId === undefined ? {} : { workspaceId }),
+          ...(workspacePath === undefined ? {} : { workspacePath }),
           agentPreset: entry.agentPreset.trim(),
         })
       }
-      return [...byPath.values()]
+      return [...byTarget.values()]
+    }
+
+    function ruleKey(mapping) {
+      return mapping.workspaceId === undefined ? 'path:' + mapping.workspacePath : 'id:' + mapping.workspaceId
+    }
+
+    function sameRule(left, right) {
+      return left.workspaceId === right.workspaceId && left.workspacePath === right.workspacePath
+    }
+
+    function ruleMatchesWorkspace(mapping, workspace) {
+      if (mapping.workspaceId !== undefined) return mapping.workspaceId === workspace.workspaceId
+      return mapping.workspacePath === workspace.path
+    }
+
+    function workspaceForRule(mapping, workspaces) {
+      if (mapping.workspaceId !== undefined) {
+        return workspaces.find(workspace => workspace.workspaceId === mapping.workspaceId)
+      }
+      return workspaces.find(workspace => workspace.path === mapping.workspacePath)
     }
 
     // Shipped presets publish no name; their localized copy lives in the
@@ -259,12 +286,8 @@ window.__ModuleLoader__.load({
       // once the queued write settles.
       const mappings = pendingMappings === null ? serverMappings : pendingMappings
       const workspaceItems = workspaceState.items
-      const workspaceByPath = useMemo(
-        () => new Map(workspaceItems.map(workspace => [workspace.path, workspace])),
-        [workspaceItems],
-      )
       const unmappedWorkSpaces = useMemo(
-        () => workspaceItems.filter(workspace => !mappings.some(mapping => mapping.workspacePath === workspace.path)),
+        () => workspaceItems.filter(workspace => !mappings.some(mapping => ruleMatchesWorkspace(mapping, workspace))),
         [workspaceItems, mappings],
       )
       const rosterById = useMemo(
@@ -279,8 +302,8 @@ window.__ModuleLoader__.load({
       const workspacePhaseReady = workspaceState.phase === 'ready'
       const canEdit = formState.status === 'ready' && formState.writable
 
-      const unmappedPaths = useMemo(
-        () => new Set(unmappedWorkSpaces.map(workspace => workspace.path)),
+      const unmappedIds = useMemo(
+        () => new Set(unmappedWorkSpaces.map(workspace => workspace.workspaceId)),
         [unmappedWorkSpaces],
       )
       const usableAgentIds = useMemo(
@@ -291,8 +314,8 @@ window.__ModuleLoader__.load({
       // Clear an invalid draft instead of auto-picking another target. A
       // successful add must not leave Enter ready to add a second rule.
       useEffect(() => {
-        if (draftWorkspace !== '' && !unmappedPaths.has(draftWorkspace)) setDraftWorkspace('')
-      }, [draftWorkspace, unmappedPaths])
+        if (draftWorkspace !== '' && !unmappedIds.has(draftWorkspace)) setDraftWorkspace('')
+      }, [draftWorkspace, unmappedIds])
       useEffect(() => {
         if (draftAgent !== '' && !usableAgentIds.has(draftAgent)) setDraftAgent('')
       }, [draftAgent, usableAgentIds])
@@ -359,7 +382,7 @@ window.__ModuleLoader__.load({
       function changeMapping(mapping, agentPreset) {
         if (!canEdit) return
         const current = currentMappings()
-        const next = current.map(candidate => candidate.workspacePath === mapping.workspacePath
+        const next = current.map(candidate => sameRule(candidate, mapping)
           ? { ...candidate, agentPreset }
           : candidate)
         if (next.every((candidate, index) => candidate.agentPreset === current[index]?.agentPreset)) return
@@ -369,10 +392,10 @@ window.__ModuleLoader__.load({
       function removeMapping(mapping) {
         if (!canEdit) return
         const current = currentMappings()
-        const index = current.findIndex(candidate => candidate.workspacePath === mapping.workspacePath)
+        const index = current.findIndex(candidate => sameRule(candidate, mapping))
         if (index < 0) return
         queueMappings(
-          current.filter(candidate => candidate.workspacePath !== mapping.workspacePath),
+          current.filter(candidate => !sameRule(candidate, mapping)),
           index,
         )
       }
@@ -380,11 +403,11 @@ window.__ModuleLoader__.load({
       function addMapping() {
         if (!canEdit || !draftWorkspace || !draftAgent) return
         const current = currentMappings()
-        if (current.some(mapping => mapping.workspacePath === draftWorkspace)) return
-        if (!unmappedPaths.has(draftWorkspace) || !usableAgentIds.has(draftAgent)) return
+        if (current.some(mapping => mapping.workspaceId === draftWorkspace)) return
+        if (!unmappedIds.has(draftWorkspace) || !usableAgentIds.has(draftAgent)) return
         queueMappings([
           ...current,
-          { workspacePath: draftWorkspace, agentPreset: draftAgent },
+          { workspaceId: draftWorkspace, agentPreset: draftAgent },
         ], current.length, true)
         setDraftWorkspace('')
         setDraftAgent('')
@@ -415,11 +438,12 @@ window.__ModuleLoader__.load({
       }
 
       function renderMapping(mapping, index) {
-        const workspace = workspaceByPath.get(mapping.workspacePath)
+        const workspace = workspaceForRule(mapping, workspaceItems)
         const workspaceName = workspace?.title || t('unregisteredWorkspace')
+        const workspacePath = workspace?.path ?? mapping.workspacePath ?? mapping.workspaceId
         const accessibleWorkspace = workspace === undefined
-          ? mapping.workspacePath
-          : workspaceName + ' — ' + mapping.workspacePath
+          ? workspacePath
+          : workspaceName + ' — ' + workspacePath
         const currentRow = rosterById.get(mapping.agentPreset)
         const currentNeedsCodingView = currentRow !== undefined && !codingView && requiresCodingView(currentRow)
         const options = []
@@ -462,10 +486,10 @@ window.__ModuleLoader__.load({
           }
         }
 
-        return h('li', { key: mapping.workspacePath, className: 'wda-row' },
+        return h('li', { key: ruleKey(mapping), className: 'wda-row' },
           h('div', { className: 'wda-rowInfo' },
             h('div', { className: 'wda-rowTitle' }, workspaceName),
-            h('div', { className: 'wda-path' }, mapping.workspacePath),
+            h('div', { className: 'wda-path' }, workspacePath),
             workspacePhaseReady && workspace === undefined
               ? h('p', { className: 'wda-warning' }, t('missingWorkspace'))
               : null,
@@ -548,7 +572,7 @@ window.__ModuleLoader__.load({
               h('option', { value: '', disabled: true }, t('chooseWorkspace')),
               unmappedWorkSpaces.map(workspace => h('option', {
                 key: workspace.workspaceId,
-                value: workspace.path,
+                value: workspace.workspaceId,
               }, workspace.title + ' — ' + workspace.path)),
               ),
               h('select', {
@@ -570,7 +594,7 @@ window.__ModuleLoader__.load({
                 disabled: !canEdit
                   || !draftWorkspace
                   || !draftAgent
-                  || !unmappedPaths.has(draftWorkspace)
+                  || !unmappedIds.has(draftWorkspace)
                   || !usableAgentIds.has(draftAgent),
                 onClick: addMapping,
               }, t('add')),
